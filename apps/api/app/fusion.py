@@ -187,6 +187,7 @@ def score(hit: Any, brief: Brief, weights: dict[str, float], trust: float = 0.5,
     # the failure the suite kept catching, so the place counts — visibly, and as a
     # nudge rather than a filter: the row is moved, not removed.
     place_code, place_name = region_mod.expected(brief.place, region)
+    bump = 0
     if place_name:
         text = " ".join(str(getattr(hit, field, "") or "")
                         for field in ("title", "snippet", "url"))
@@ -202,9 +203,14 @@ def score(hit: Any, brief: Brief, weights: dict[str, float], trust: float = 0.5,
                         else None) is not None:
         why.append(f"dated {hit.age_human or 'recently'}")
 
-    if getattr(hit, "language", None) and not str(hit.language).startswith("en"):
+    # A language label is a guess made by a detector on a sample of the page, and
+    # it was penalising South African English pages as "not English". It only
+    # counts against a result that is not about the place the answer is for: if
+    # the page is about the right country, the label is our error, not its fault.
+    language = str(getattr(hit, "language", "") or "")
+    if language and not language.startswith("en") and bump <= 0:
         points -= 6.0
-        why.append("not in English")
+        why.append(f"not in English (looks like {language})")
 
     # only a tie-break, and only measured: how often this source's results have
     # survived into the top of an answer before
