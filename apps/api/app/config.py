@@ -76,6 +76,9 @@ class Settings(BaseSettings):
     # budget, and it is bounded so it can never own the answer's latency.
     discover_ms: int = 1800
     discover_seeds: int = 6
+    # The connector: a search asks the sources that can answer its kind of
+    # question, up to this many. The rest still exist and can be asked by name.
+    max_sources_per_hunt: int = 40
 
     # the recency window every search answer lives inside
     window_days: int = 730        # two years: older is cut, not sorted last

@@ -155,6 +155,10 @@ class HuntStats(BaseModel):
     # commits, issues and social posts that answer a code question and get in the
     # way of every other one: kept, sorted after the answers, counted here
     chatter: int = 0
+    # the connector: how many sources were asked, and how many were left out
+    # because they cannot answer this kind of question
+    sources_asked: int = 0
+    sources_skipped: int = 0
     # freshness ledger — second granularity for the first minute
     fresh_seconds: int = 0      # < 60s
     fresh_minutes: int = 0      # < 60m
@@ -202,6 +206,9 @@ class HuntResponse(BaseModel):
     # what the query asked for, read before crawling: file types, hosts, and what
     # the typed filter set aside. Empty when the query named no type or host.
     intent: dict[str, Any] = Field(default_factory=dict)
+    # the brief the connector worked from: the shape of the question, the subject
+    # words and their worth, what could answer it, and why sources were left out
+    brief: dict[str, Any] = Field(default_factory=dict)
 
 
 class ScoutRequest(BaseModel):

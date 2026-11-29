@@ -12,8 +12,9 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from . import (discover, exact, freshness, intent as query_intent, local_index, near_dup,
-               quality, recency, registry, understand)
+from . import (brief as brief_mod, capability, discover, exact, freshness, fusion,
+               intent as query_intent, local_index, near_dup, quality, recency,
+               registry, sourceboard, understand)
 from .config import settings
 from .extract import (canonical_url, depth_score, fingerprint, find_deadline, opportunity_tags,
                       truncate)
@@ -630,7 +631,32 @@ async def hunt(req: HuntRequest, emit: Emit | None = None, use_cache: bool = Tru
     # word for word, so no verbatim claim is made about it.
     phrase = (exact.Phrase.parse(verbatim_text)
               if req.match == "exact" and verbatim_text.strip() else None)
+    # The connector's brief: what kind of question this is, which words carry the
+    # subject, and therefore which sources can possibly answer it. Built from the
+    # understanding, so nothing about how the question is read has moved.
+    the_brief = brief_mod.read(req.q, understanding, req.lens)
     providers, waiting = select_providers(req, explicit=bool(req.providers))
+    skipped_sources = 0
+    if not req.providers:
+        # Only ask the sources that can answer this kind of question. Everything
+        # else still exists and can be asked by name; it is just not spending the
+        # budget of a search it cannot help with.
+        kept_sources = []
+        for provider in providers:
+            caps = capability.caps_of(provider)
+            if any(cap in the_brief.wants for cap in caps) or provider.id in (
+                    "vault", "vault_docs", "portals", "dorklaunch"):
+                kept_sources.append(provider)
+            else:
+                skipped_sources += 1
+        providers = kept_sources
+        # a cap, ordered by what has actually worked for this kind of question, so
+        # the budget buys answers instead of sockets
+        if len(providers) > settings.max_sources_per_hunt:
+            known = sourceboard.trust(the_brief.shape)
+            providers.sort(key=lambda p: (-known.get(p.id, 0.5), p.id))
+            skipped_sources += len(providers) - settings.max_sources_per_hunt
+            providers = providers[: settings.max_sources_per_hunt]
     if asked.wants_files and not req.providers:
         # the file hosts are the only engines that look inside MediaFire, APKPure
         # or archive.org's software collection — dispatch them whenever the query
@@ -696,6 +722,9 @@ async def hunt(req: HuntRequest, emit: Emit | None = None, use_cache: bool = Tru
                 rows = [h for h in rows if h.exact]
             if asked.types:
                 rows, _ = query_intent.filter_by_type(rows, asked.types)
+            if req.sort == "accuracy":
+                return fusion.order(rows, the_brief,
+                                    trust=sourceboard.trust(the_brief.shape))
             return rank(rows, req.sort, verbatim=bool(phrase), query_text=search_text,
                         types=file_types)
 
@@ -938,8 +967,14 @@ async def hunt(req: HuntRequest, emit: Emit | None = None, use_cache: bool = Tru
             if "launcher" not in launcher.tags:
                 launcher.tags = [*(launcher.tags or []), "launcher"]
 
-    fused = rank(fused, req.sort, verbatim=bool(phrase), query_text=search_text,
-                 types=file_types)
+    if req.sort == "accuracy":
+        # the connector's order: coverage of the subject, the phrase, the type,
+        # the kind, the source's measured history, then the date
+        fused = fusion.order(fused, the_brief,
+                             trust=sourceboard.trust(the_brief.shape))
+    else:
+        fused = rank(fused, req.sort, verbatim=bool(phrase), query_text=search_text,
+                     types=file_types)
     if asked.hosts:
         # after ranking too, so a named host leads the newest-first order instead
         # of being buried under it
@@ -969,6 +1004,8 @@ async def hunt(req: HuntRequest, emit: Emit | None = None, use_cache: bool = Tru
         hop_skipped=int(hop_stats.get("skipped") or 0),
         cut_older_matches=int(cut_older_matches),
         off_site=int(off_site),
+        sources_asked=sum(1 for s in statuses if s["status"] != "needs_key"),
+        sources_skipped=int(skipped_sources),
         same_site=sum(1 for h in fused if "same-site" in (h.tags or [])),
         chatter=sum(1 for h in fused if is_chatter(h, search_text)),
         fresh_seconds=sum(1 for h in fused if h.age_seconds is not None and h.age_seconds < 60),
@@ -1008,13 +1045,27 @@ async def hunt(req: HuntRequest, emit: Emit | None = None, use_cache: bool = Tru
         "file_host_engines": [p.id for p in registry.file_hosts()]
         if asked.wants_files and not req.providers else [],
     })
+    # What the board learned from this search, and what it says about the sources
+    # that answered it: evidence, kept per kind of question.
+    top_counts: dict[str, int] = {}
+    for hit in (fused[:10] if not req.limit else fused[: min(10, len(fused))]):
+        top_counts[hit.provider] = top_counts.get(hit.provider, 0) + 1
+    try:
+        sourceboard.record(the_brief.shape, statuses, top_counts)
+    except Exception:
+        pass
+    board = sourceboard.summary(the_brief.shape, [s["id"] for s in statuses])
+
     response = HuntResponse(query=plan.terms, lens=plan.lens, site=plan.site, hits=fused,
                             providers=statuses, facets=facets(fused), stats=stats,
                             plays=[p.dork for p in plan.plays], expanded=expanded,
                             sort=req.sort, as_of=freshness.utcnow().isoformat(),
                             match=req.match, only_exact=req.only_exact,
                             unrestricted=req.unrestricted, intent=intent_meta,
-                            understanding=understanding.as_meta())
+                            understanding=understanding.as_meta(),
+                            brief={**the_brief.as_meta(),
+                                   "sources_skipped": int(skipped_sources),
+                                   "board": board})
     _cache[key] = (time.time(), response)
     if len(_cache) > settings.cache_max:
         for stale in sorted(_cache, key=lambda k: _cache[k][0])[:50]:

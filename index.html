@@ -564,6 +564,14 @@
     line-height: 1.55;
   }
 
+  /* why a result is where it is: small, quiet, always there */
+  .deep-row .why {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #7d8b9d;
+    letter-spacing: .02em;
+  }
+
   .deep-row mark {
     background: rgba(194,255,61,.16);
     color: var(--fg);
@@ -2772,6 +2780,18 @@ https://example.org/annex/off-cycle-notice.html"></textarea>
     where.textContent = hit.url;
     row.appendChild(where);
 
+    // Why this one is here, in the engine's own words. A result that cannot say
+    // what it matched is a result nobody can trust.
+    var why = (hit.meta && hit.meta.why) || [];
+    if (why.length) {
+      var reason = document.createElement("div");
+      reason.className = "why";
+      reason.textContent = why.slice(0, 3).join(" · ");
+      reason.title = "what put this result here — the engine scores coverage of your words, " +
+        "the exact phrase, the type you asked for, the kind of result, the source, then the date";
+      row.appendChild(reason);
+    }
+
     if (hit.snippet) {
       var snip = document.createElement("div");
       snip.className = "s";
@@ -2884,6 +2904,10 @@ https://example.org/annex/off-cycle-notice.html"></textarea>
     }
     if (hosts.length) note.push("aimed at " + hosts.slice(0, 3).join(", "));
     if (report.sort === "accuracy") note.push("best match first");
+    if (report.brief && report.brief.why) note.push(report.brief.why);
+    if (stats.sources_skipped) {
+      note.push(stats.sources_skipped + " sources left out \u2014 they answer other kinds of question");
+    }
     if (report.match === "loose") note.push("gaps between your words allowed \u2014 exact matches still lead");
     if (policy.verbatim_only) note.push("verbatim only");
     if (stats.cached && !(opts && opts.noCacheClaim)) {

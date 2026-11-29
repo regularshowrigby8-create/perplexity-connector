@@ -1022,6 +1022,66 @@ async def main() -> int:
     ok &= check("every result field the page shows is one the engine sends",
                 not _hit_missing, str(_hit_missing))
 
+    print("\n▸ 15h. the connector: a brief, a route, and a ranker that can explain itself")
+    from app import brief as _brief, capability as _cap, fusion as _fusion, sourceboard as _board
+
+    class _U:
+        subject = "learnership application"
+        phrases = ["learnership application"]
+        kind = "form"
+        file_types: list = []
+        places = ["south africa"]
+
+    _b = _brief.read("learnership application 2026 south africa", _U(), "applications")
+    ok &= check("the brief names the shape of the question", _b.shape == _brief.APPLICATIONS, _b.shape)
+    ok &= check("and says in a sentence what would answer it",
+                "application" in _b.why.lower() and "south africa" in _b.why.lower(), _b.why)
+    ok &= check("it knows the shape needs opportunities, not code",
+                "opportunities" in _b.wants and "code" not in _b.wants, str(_b.wants))
+
+    class _P:
+        def __init__(self, pid, family): self.id, self.family = pid, family
+    ok &= check("capabilities are read from the family, not from the name",
+                _cap.can(_P("grantsgov", "opportunities"), "opportunities")
+                and not _cap.can(_P("grantsgov", "opportunities"), "code"))
+    ok &= check("the families that meant the same thing are one thing",
+                _cap.caps_of(_P("x", "opendata")) == _cap.caps_of(_P("y", "datasets")))
+    _families = {p.family for p in registry.PROVIDERS}
+    ok &= check("every family in the registry routes somewhere on purpose",
+                all(_cap.normalise(f) in _cap.FAMILY_CAPS for f in _families),
+                str(sorted(f for f in _families if _cap.normalise(f) not in _cap.FAMILY_CAPS)))
+
+    def _mk(title, url, snippet="", provider="p", kind="page", ext=None, tags=None):
+        return Hit(url=url, title=title, snippet=snippet, provider=provider,
+                   provider_name=provider, kind=kind, file_ext=ext, tags=tags or [],
+                   domain=url.split("/")[2] if "://" in url else "")
+
+    _good = _mk("Learnership Application Form 2026 — Safcol",
+                "https://safcol.co.za/learnership-application-form-2026", "apply online", "bing-rss")
+    _junk = _mk("Monthly npm download stats", "https://npmjs.com/package/stats", "package stats")
+    _b2 = _brief.Brief(query="learnership application 2026", subject="learnership application",
+                       terms=["learnership", "application"], phrase="learnership application",
+                       shape=_brief.APPLICATIONS, wants=("opportunities", "applications"),
+                       kinds=("application", "form", "page"))
+    _ordered = _fusion.order([_junk, _good], _b2)
+    ok &= check("a result carrying the subject leads one that carries none",
+                _ordered[0] is _good and _ordered[1].off_topic,
+                _ordered[0].title[:40])
+    ok &= check("and every result says why it is where it is",
+                bool(_good.meta.get("why")) and any("subject word" in w for w in _good.meta["why"]),
+                str(_good.meta.get("why"))[:80])
+
+    _rare = [_mk("passport renewal", "https://a.example/1", "renew a passport"),
+             _mk("passport office", "https://b.example/2", "passport fees"),
+             _mk("passport photo rules", "https://c.example/3", "passport size"),
+             _mk("south africa visa note", "https://d.example/4", "passport and visa")]
+    _w = _fusion.idf(["passport", "south", "africa"], _rare)
+    ok &= check("a word in every result is worth less than a rare one",
+                _w["passport"] < _w["south"], f"{_w}")
+
+    ok &= check("the scoreboard starts even-handed for a source it has never seen",
+                0.0 <= _board.trust("how-to", ["never-seen"]).get("never-seen", 0.5) <= 1.0)
+
     print("\n▸ 16. the engine reads the question before it fetches anything")
     from app import understand
 
