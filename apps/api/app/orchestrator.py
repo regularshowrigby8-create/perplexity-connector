@@ -723,7 +723,7 @@ async def hunt(req: HuntRequest, emit: Emit | None = None, use_cache: bool = Tru
             if asked.types:
                 rows, _ = query_intent.filter_by_type(rows, asked.types)
             if req.sort == "accuracy":
-                return fusion.order(rows, the_brief,
+                return fusion.order(rows, the_brief, region=req.region,
                                     trust=sourceboard.trust(the_brief.shape))
             return rank(rows, req.sort, verbatim=bool(phrase), query_text=search_text,
                         types=file_types)
@@ -970,7 +970,7 @@ async def hunt(req: HuntRequest, emit: Emit | None = None, use_cache: bool = Tru
     if req.sort == "accuracy":
         # the connector's order: coverage of the subject, the phrase, the type,
         # the kind, the source's measured history, then the date
-        fused = fusion.order(fused, the_brief,
+        fused = fusion.order(fused, the_brief, region=req.region,
                              trust=sourceboard.trust(the_brief.shape))
     else:
         fused = rank(fused, req.sort, verbatim=bool(phrase), query_text=search_text,
@@ -1064,6 +1064,7 @@ async def hunt(req: HuntRequest, emit: Emit | None = None, use_cache: bool = Tru
                             unrestricted=req.unrestricted, intent=intent_meta,
                             understanding=understanding.as_meta(),
                             brief={**the_brief.as_meta(),
+                                   "region": req.region or "",
                                    "sources_skipped": int(skipped_sources),
                                    "board": board})
     _cache[key] = (time.time(), response)

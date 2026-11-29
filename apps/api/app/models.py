@@ -77,6 +77,9 @@ class Hit(BaseModel):
 class HuntRequest(BaseModel):
     q: str = Field(min_length=1, max_length=400)
     lens: Lens = "all"
+    # where the answer should be from, from the page's own `navigator.language`
+    # (`en-ZA` -> ZA). Optional: a search without it behaves exactly as before.
+    region: str | None = Field(default=None, max_length=8)
     site: str | None = Field(default=None, max_length=253)
     file_types: list[str] = Field(default_factory=list)
     providers: list[str] = Field(default_factory=list)

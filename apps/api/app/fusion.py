@@ -30,6 +30,7 @@ import math
 import re
 from typing import Any, Iterable
 
+from . import region as region_mod
 from .brief import CODE, FILES, Brief
 from .freshness import age_seconds, parse as parse_date, utcnow
 
@@ -137,8 +138,8 @@ def _fresh_bonus(hit: Any, brief: Brief) -> float:
     return 0.0
 
 
-def score(hit: Any, brief: Brief, weights: dict[str, float], trust: float = 0.5
-          ) -> tuple[float, list[str], bool]:
+def score(hit: Any, brief: Brief, weights: dict[str, float], trust: float = 0.5,
+          region: str | None = None) -> tuple[float, list[str], bool]:
     """One result's place in the answer, and the reasons for it.
 
     Returns (score 0..100, why, answers_the_question). A row that answers
@@ -182,6 +183,20 @@ def score(hit: Any, brief: Brief, weights: dict[str, float], trust: float = 0.5
         points -= 25.0
         why.append("a search box, not a result")
 
+    # Whose answer is this? A page about the right subject in the wrong country is
+    # the failure the suite kept catching, so the place counts — visibly, and as a
+    # nudge rather than a filter: the row is moved, not removed.
+    place_code, place_name = region_mod.expected(brief.place, region)
+    if place_name:
+        text = " ".join(str(getattr(hit, field, "") or "")
+                        for field in ("title", "snippet", "url"))
+        bump, reason = region_mod.affinity(text, place_name, place_code)
+        bump += region_mod.tld_bonus(getattr(hit, "url", "") or "", place_code)
+        if bump:
+            points += bump
+        if reason:
+            why.append(reason)
+
     points += _fresh_bonus(hit, brief)
     if brief.fresh and (hit.age_seconds if getattr(hit, "age_seconds", None) is not None
                         else None) is not None:
@@ -204,7 +219,7 @@ def score(hit: Any, brief: Brief, weights: dict[str, float], trust: float = 0.5
 
 
 def order(hits: list[Any], brief: Brief, trust: dict[str, float] | None = None,
-          ascending: bool = False) -> list[Any]:
+          ascending: bool = False, region: str | None = None) -> list[Any]:
     """Order the answer: relevance first, freshness inside it, hubs last.
 
     `trust` maps a source id to how well it has done for this kind of question;
@@ -216,8 +231,8 @@ def order(hits: list[Any], brief: Brief, trust: dict[str, float] | None = None,
     trust = trust or {}
     scored: list[tuple[tuple, Any]] = []
     for hit in hits:
-        value, why, answers = score(hit, brief, weights, trust.get(hit.provider, 0.5))
-        hit.score = round(value, 2)
+        value, why, answers = score(hit, brief, weights,
+                                    trust.get(hit.provider, 0.5), region)
         meta = dict(getattr(hit, "meta", None) or {})
         meta["why"] = why
         hit.meta = meta

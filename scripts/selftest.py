@@ -1082,6 +1082,27 @@ async def main() -> int:
     ok &= check("the scoreboard starts even-handed for a source it has never seen",
                 0.0 <= _board.trust("how-to", ["never-seen"]).get("never-seen", 0.5) <= 1.0)
 
+    print("\n▸ 15i. whose answer is it: the place, not just the words")
+    from app import region as _region
+
+    ok &= check("a page's language says which country the searcher is in",
+                _region.from_language("en-ZA") == "ZA"
+                and _region.from_language("en_US") == "US"
+                and _region.from_language("en") == "", _region.from_language("en-ZA"))
+    ok &= check("a place named in the question wins over the searcher's own",
+                _region.expected("kenya", "ZA") == ("KE", "Kenya"), str(_region.expected("kenya", "ZA")))
+    _right, _r1 = _region.affinity("Load shedding schedule for Tshwane, South Africa",
+                                   "South Africa", "ZA")
+    _wrong, _r2 = _region.affinity("MEPCO load shedding schedule today in Pakistan",
+                                   "South Africa", "ZA")
+    ok &= check("a result about the right place is lifted",
+                _right > 0 and "South Africa" in _r1, _r1)
+    ok &= check("a result about another country is moved down, and says so",
+                _wrong < 0 and "Pakistan" in _r2, _r2)
+    ok &= check("a country domain counts for that country",
+                _region.tld_bonus("https://www.etenders.gov.za/x", "ZA") > 0
+                and _region.tld_bonus("https://example.com/x", "ZA") == 0)
+
     print("\n▸ 16. the engine reads the question before it fetches anything")
     from app import understand
 

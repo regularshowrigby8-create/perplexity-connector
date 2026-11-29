@@ -3136,6 +3136,17 @@ https://example.org/annex/off-cycle-notice.html"></textarea>
       only_exact: false, unrestricted: true, fresh: !!forceFresh
     };
     if (opts && opts.ignoreWindow) body.window_days = 36500;
+    // Where the answer should be from: the page's own language tag says it
+    // (en-ZA -> ZA). Nothing is looked up, nothing is stored.
+    var region = "";
+    try {
+      var tag = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      var parts = String(tag).replace("_", "-").split("-");
+      for (var i = 1; i < parts.length; i++) {
+        if (parts[i].length === 2) { region = parts[i].toUpperCase(); break; }
+      }
+    } catch (e) { region = ""; }
+    if (region) body.region = region;
     var nudge = setTimeout(function () {
       var note = document.getElementById("live-note");
       if (note) note.textContent = "still gathering — a slow source does not hold the whole page";
