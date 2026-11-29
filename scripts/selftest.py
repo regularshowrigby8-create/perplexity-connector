@@ -1000,6 +1000,28 @@ async def main() -> int:
                                    provider_name="P", kind="page", tags=["offers-type"]),
                                ["apk"]) == 1)
 
+    print("\n▸ 15g. the page only reads fields the engine actually sends")
+    import pathlib as _pathlib
+    import re as _re
+
+    from app.models import Hit as _HitModel, HuntStats as _StatsModel
+
+    _page = _pathlib.Path(__file__).resolve().parents[1] / "index.html"
+    _html = _page.read_text(encoding="utf-8")
+    _stats_used = set(_re.findall(r"stats\.([a-z_][a-z0-9_]*)", _html))
+    # the page also renders the crawler's own counters, which are a different
+    # shape on purpose: pages read this round, not results in an answer
+    _crawl_fields = {"pages", "pages_fetched", "docs_indexed", "blocked_by_robots", "errors",
+                     "anchors_seen", "deep_only", "phrase_rejected", "attachments",
+                     "kept", "future_days"}
+    _stats_missing = sorted(_stats_used - set(_StatsModel.model_fields) - _crawl_fields)
+    ok &= check("every answer field the page shows is one the engine sends",
+                not _stats_missing, str(_stats_missing))
+    _hit_used = set(_re.findall(r"(?:\bhit|\bh)\.([a-z_][a-z0-9_]*)", _html))
+    _hit_missing = sorted(_hit_used - set(_HitModel.model_fields))
+    ok &= check("every result field the page shows is one the engine sends",
+                not _hit_missing, str(_hit_missing))
+
     print("\n▸ 16. the engine reads the question before it fetches anything")
     from app import understand
 
