@@ -85,7 +85,7 @@ Models are large and have their own licenses. Download them only after reading t
 | Model | Use | License | License file | Notes |
 |-------|-----|---------|--------------|-------|
 | Stable Diffusion XL base 1.0 | Base for manhwa checkpoints, LoRA and ControlNet | CreativeML Open RAIL++-M | `licenses/sdxl-base.txt` | Permits commercial use with use-based restrictions |
-| Illustrious XL v1.0 / v1.1 | Anime/manhwa-style checkpoint family | CreativeML Open RAIL++-M (v1.0/v1.1 per model card) | `licenses/sdxl-base.txt` | Verify version on the model card before use. v0.1 used FAIPL 1.0-SD |
+| Illustrious XL v1.1 (source: `OnomaAIResearch/Illustrious-XL-v1.1`) | Anime/manhwa-style checkpoint family | CreativeML Open RAIL++-M (SDXL license, as stated on the v1.1 model card) | `licenses/sdxl-base.txt` | Use only the v1.1 page. v0.1 used FAIPL 1.0-SD; v2.0 shows CreativeML Open RAIL-M on its model card and is not pinned here |
 | Animagine XL 4.0 | Alternative anime-style checkpoint | CreativeML Open RAIL++-M | `licenses/sdxl-base.txt` | Alternative if Illustrious is unavailable |
 
 **Not approved by default:**
@@ -134,6 +134,24 @@ All imported fonts are SIL OFL 1.1. Keep the license text with the font files. D
 
 GitHub-hosted Linux runners have no GPU. `.github/workflows/install-tools.yml` handles import on GitHub. Generation jobs run on a GPU machine with the same pinned commits.
 
+## 4.1 Free compute options (checked December 2026)
+
+These are third-party services, not imported tools. They have terms of service, not open-source licenses. Read the terms before use. Free limits can change. The list is also in `tools/manifest.json` (`compute_providers`).
+
+| Provider | Hardware | Free limit | Session | Card | Fits |
+|----------|----------|-----------|---------|------|------|
+| Kaggle Notebooks | 2x T4 16 GB, 4 CPU, ~29 GB RAM | ~30 GPU hours/week (resets weekly) | 12 h | No; phone | Best free pick: ComfyUI SDXL practice runs, trial LoRA |
+| Google Colab (free) | T4 16 GB when free | Not published, varies | 12 h | No | Short interactive tests |
+| Lightning AI (free) | T4 / L4 and larger | One-time credits, up to ~50-80 GPU hours | CPU Studio restarts every 4 h | No | Trial LoRA training; credits run out |
+| Comfy Cloud (free) | Cloud ComfyUI GPUs | 5 free runs for new accounts | Per run | No | Quick ComfyUI smoke test |
+| Hugging Face ZeroGPU | Half/full RTX PRO 6000 | ~5 min GPU per day | 60 s per call | No; email + 30-day account | Short demos only |
+| Modal Starter | T4 to H100 | $30 credits per month | Per second | Yes | Batch generation if card is OK |
+| GitHub Actions runner | 2-4 CPU, no GPU | 2,000 min/month (private; free on public) | 6 h per job | No | Law check, import, Pillow lettering |
+
+**Read the terms:** free tiers allow personal and learning use. Some ban commercial use or web front ends. Before a paid or commercial release, check the terms of the chosen service.
+
+**Recommended free path:** import the stack on GitHub, then run the practice panel on CPU, then use Kaggle (2x T4, 16 GB) for the first SDXL reference frames, then trial LoRA training.
+
 ---
 
 # 5. IMPORT RULES
@@ -145,6 +163,8 @@ GitHub-hosted Linux runners have no GPU. `.github/workflows/install-tools.yml` h
 5. The `licenses/` folder is committed. Each manifest entry must point to a license file that exists.
 6. Research-only entries are skipped unless `--include-research` is passed. Never use them in a commercial release.
 7. Run `python3 tools/check_law.py` after any manifest change.
+8. Confirm the stack with `python3 tools/verify_imports.py` (checks every pinned commit, license, font and model link).
+9. CPU practice run: `pip install pillow`, then `python3 tools/practice_run.py`. It runs the law check, the import check, the font check and a lettering panel, and writes `verification_logs/practice_run.md` and `verification_logs/practice_panel.png`.
 
 ---
 

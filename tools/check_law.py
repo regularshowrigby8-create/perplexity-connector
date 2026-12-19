@@ -82,6 +82,23 @@ def main() -> int:
                 fail(errors, f"font {f.get('id')}: missing font file {rel}")
     for m in manifest.get("models", []):
         check_license(f"model {m.get('id')}", m.get("license_file"))
+        if not str(m.get("source", "")).startswith("https://"):
+            fail(errors, f"model {m.get('id')}: source is not an https URL")
+
+    # Illustrious entry must point at the v1.1 page that states the SDXL license.
+    for m in manifest.get("models", []):
+        if m.get("id") == "illustrious-xl":
+            src = m.get("source", "")
+            if "OnomaAIResearch/Illustrious-XL-v1.1" not in src:
+                fail(errors, "model illustrious-xl: source must be the Illustrious-XL-v1.1 page")
+            if "Open RAIL++-M" not in m.get("license", ""):
+                fail(errors, "model illustrious-xl: license must state CreativeML Open RAIL++-M")
+
+    # Compute provider entries: links only, checked by tools/verify_imports.py in detail.
+    for c in manifest.get("compute_providers", []):
+        for key in ("signup", "terms"):
+            if not str(c.get(key, "")).startswith("https://"):
+                fail(errors, f"compute {c.get('id')}: {key} is not an https URL")
 
     # 3. License index exists.
     if not (ROOT / "licenses" / "README.md").exists():

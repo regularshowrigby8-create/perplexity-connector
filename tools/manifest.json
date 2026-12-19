@@ -33,7 +33,7 @@
   ],
   "models": [
     {"id": "sdxl-base", "name": "Stable Diffusion XL base 1.0", "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0", "license": "CreativeML Open RAIL++-M", "license_file": "licenses/sdxl-base.txt", "role": "Base model for checkpoints, LoRA and ControlNet"},
-    {"id": "illustrious-xl", "name": "Illustrious XL v1.0 / v1.1", "source": "https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0", "license": "CreativeML Open RAIL++-M (v1.0/v1.1 per model card; verify version)", "license_file": "licenses/sdxl-base.txt", "role": "Anime/manhwa-style checkpoint family"},
+    {"id": "illustrious-xl", "name": "Illustrious XL v1.1", "source": "https://huggingface.co/OnomaAIResearch/Illustrious-XL-v1.1", "license": "CreativeML Open RAIL++-M (SDXL license, sdxl-license on the v1.1 model card)", "license_file": "licenses/sdxl-base.txt", "role": "Anime/manhwa-style checkpoint family"},
     {"id": "animagine-xl-4", "name": "Animagine XL 4.0", "source": "https://huggingface.co/cagliostrolab/animagine-xl-4.0", "license": "CreativeML Open RAIL++-M", "license_file": "licenses/sdxl-base.txt", "role": "Alternative anime-style checkpoint"}
   ],
   "not_approved": [
@@ -42,5 +42,14 @@
     {"name": "IP-Adapter FaceID", "reason": "Weights research-only; depends on InsightFace models"},
     {"name": "InstantID", "reason": "Checkpoints and face models research-only"},
     {"name": "Any checkpoint without a stated license", "reason": "No license clearance"}
+  ],
+  "compute_providers": [
+    {"id": "kaggle", "name": "Kaggle Notebooks", "hardware": "2x NVIDIA T4 (16 GB each), 4 CPU cores, ~29 GB RAM", "free_limit": "About 30 GPU hours per week, resets weekly; TPU also available", "session": "Up to 12 hours", "card": "No card; phone verification", "fits": "Best free choice for ComfyUI SDXL practice runs and LoRA trial training", "signup": "https://www.kaggle.com/", "terms": "https://www.kaggle.com/terms"},
+    {"id": "colab", "name": "Google Colab (free)", "hardware": "NVIDIA T4 16 GB when available", "free_limit": "Not published; varies by demand", "session": "Up to 12 hours", "card": "No card; Google account", "fits": "Short interactive practice runs; not for long unattended jobs", "signup": "https://colab.research.google.com/", "terms": "https://research.google.com/colaboratory/faq.html"},
+    {"id": "lightning", "name": "Lightning AI (free tier)", "hardware": "T4 / L4 and larger", "free_limit": "One-time starter credits, up to ~50-80 free GPU hours (depends on account/student status)", "session": "Free CPU Studio restarts every 4 hours", "card": "No card for free Studio", "fits": "Trial LoRA training; credits run out", "signup": "https://lightning.ai/", "terms": "https://lightning.ai/pages/pricing"},
+    {"id": "comfy-cloud", "name": "Comfy Cloud (free)", "hardware": "Cloud ComfyUI GPUs", "free_limit": "5 free runs for new accounts", "session": "Per run", "card": "No card for free runs", "fits": "Quick ComfyUI smoke test with no setup", "signup": "https://cloud.comfy.org/", "terms": "https://comfy.org/pricing"},
+    {"id": "hf-zerogpu", "name": "Hugging Face ZeroGPU", "hardware": "Half or full RTX PRO 6000 Blackwell (48 GB+)", "free_limit": "About 5 minutes of GPU quota per day for signed-in free accounts", "session": "60 seconds per call", "card": "No card; verified email, account over 30 days", "fits": "Short inference demos in Spaces; not for our full pipeline", "signup": "https://huggingface.co/spaces", "terms": "https://huggingface.co/docs/hub/spaces-zerogpu"},
+    {"id": "modal", "name": "Modal (Starter)", "hardware": "T4 to H100", "free_limit": "$30 of compute credits per month", "session": "Per-second billing", "card": "Card required", "fits": "Batch generation if card is acceptable", "signup": "https://modal.com/", "terms": "https://modal.com/pricing"},
+    {"id": "github-cpu", "name": "GitHub Actions hosted runner (CPU)", "hardware": "2-4 CPU cores, 7-16 GB RAM, no GPU", "free_limit": "2,000 minutes per month on private repos; free on public repos", "session": "Up to 6 hours per job", "card": "No card", "fits": "Law check, tool import, Pillow lettering, license checks", "signup": "https://github.com/", "terms": "https://docs.github.com/en/actions/reference/limits"}
   ]
 }

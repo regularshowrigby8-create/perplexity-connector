@@ -47,6 +47,10 @@ jobs:
             bash tools/import-tools.sh --group "$GROUP"
           fi
 
+      - name: Verify full pinned stack (group: all)
+        if: ${{ inputs.group == 'all' }}
+        run: python3 tools/verify_imports.py
+
       - name: Summarize imported tools and licenses
         run: |
           echo "## Imported tools (${{ inputs.group }})" >> "$GITHUB_STEP_SUMMARY"

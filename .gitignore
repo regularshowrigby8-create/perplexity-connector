@@ -12,3 +12,6 @@ Thumbs.db
 
 # Local generated output (keep verification logs and references tracked)
 tools/.cache/
+
+# local import log
+tools/.import.log
