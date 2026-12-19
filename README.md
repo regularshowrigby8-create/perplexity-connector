@@ -1,125 +1,124 @@
 # MANHWA PROJECT: DUALITY
 
-## AI-Assisted Manhwa Generation with Strict Character Consistency
+## AI-Assisted Manhwa Production — Character and Story Law
+
+**STATUS: LAW (v2.0)** — The Markdown files in this repo are the single source of truth for this manhwa. All tools, prompts, frames and scripts must obey them.
+
+**Canon characters:** Manar (female lead, Lebanon) and Usher (male lead, South Africa).
+**Canon story:** contemporary drama about family, abuse, separation and growth.
 
 ---
 
-## 📋 PROJECT OVERVIEW
+## 1. WHAT "LAW" MEANS HERE
 
-This repository contains everything needed to generate a high-quality manhwa with **guaranteed character consistency** across all frames.
+The `.md` files in this repository are binding rules, not notes.
 
-**Characters:** Luna (Female Lead) & Kai (Male Lead)
+1. Every generated frame, prompt, caption and script must obey them.
+2. If a tool, a model or a person conflicts with these files, the files win.
+3. A change to canon is a **law change**. It needs one pull request that updates every affected file, updates the version number and passes `tools/check_law.py`.
+4. Legacy working names (the earlier placeholder characters) are retired. They must not appear in canon files, prompts or logs.
 
-**Goal:** Zero deviation character replication for professional manhwa production
+### Order of authority (highest first)
+
+| Rank | File | What it governs |
+|------|------|-----------------|
+| 1 | `CONSISTENCY_LOCK.md` | Character identity: face, skin, eyes, hair, body, height, outfits, prohibitions |
+| 2 | `WORLD_BIBLE.md` | Story canon, cast, places, culture, palettes, care rules |
+| 3 | `MANHWA_MASTER_PRODUCTION_GUIDE.md` | Production workflow, prompt blocks, panels, quality checks, repair |
+| 4 | `TOOLS_AND_LICENSES.md` + `tools/manifest.json` | Approved tools, models, licenses and import rules |
+| 5 | `QUICK_START_AI_COMMANDS.md` | Short copy-paste commands derived from the files above; it adds no new rules |
+| — | `README.md` | This index and overview |
+
+If two law files ever disagree, the higher rank wins, and the conflict must be fixed in the same pull request.
 
 ---
 
-## 🗂️ FILE STRUCTURE
+## 2. STORY CANON (SUMMARY)
 
-| File | Purpose |
+Full canon is in `WORLD_BIBLE.md`.
+
+- **Manar** — a young woman in Lebanon. She studies law at the University of Lebanon. She lives with her abusive father and her little brother, who is 17. She visits her mother, who moved out of the house because of the abuse. Her mother now lives with her brother (Manar's uncle), his wife and their two children.
+- **Usher** — a young man from South Africa. He studies computer science online, so he is often at home in a rented place. He lives with his verbally abusive mother and his little sister, who is 21. His father is in Namibia and they have no contact.
+
+Both characters are fictional. The abuse in the story is a narrative fact. It is shown with restraint, never as graphic content.
+
+---
+
+## 3. FILE STRUCTURE
+
+| Path | Purpose |
 |------|---------|
-| `README.md` | This file - project overview |
-| `CHARACTER_BIBLE.md` | Detailed character specifications |
-| `CONSISTENCY_LOCK.md` | **MANDATORY** zero-deviation enforcement |
-| `references/luna/` | Luna reference photography (5 images) |
-| `references/kai/` | Kai reference photography (5 images) |
+| `README.md` | This overview and law index |
+| `CONSISTENCY_LOCK.md` | **LAW** — zero-deviation character locks for Manar and Usher |
+| `WORLD_BIBLE.md` | **LAW** — story, cast, places, palettes, care rules |
+| `MANHWA_MASTER_PRODUCTION_GUIDE.md` | **LAW** — production guide, prompts, panels, quality and repair |
+| `QUICK_START_AI_COMMANDS.md` | Short commands derived from the law files |
+| `TOOLS_AND_LICENSES.md` | **LAW** — approved toolchain and license limits |
+| `tools/manifest.json` | Pinned repo commits, groups, licenses, model and font list |
+| `tools/import-tools.sh` | Imports pinned tool repos on GitHub (or locally) into `tools/repos/` |
+| `tools/check_law.py` | Checks canon terms, banned legacy names and license coverage |
+| `licenses/` | License text copied from each source repo |
+| `assets/fonts/` | Open-license lettering fonts (SIL OFL 1.1) |
+| `references/manar/`, `references/usher/`, `references/environment/` | Reference sheets and environment packs |
+| `generated_frames/` | Rendered frames by chapter |
+| `verification_logs/` | Frame log and pass/fail checks |
+| `.github/workflows/` | GitHub checks and tool import jobs |
 
 ---
 
-## 🚀 HOW TO USE WITH AI
+## 4. HOW TO USE
 
-### Step 1: Upload to AI
-```
-Upload ALL files in this repository to your AI generation tool
-```
+### With an AI generation tool
 
-### Step 2: Activate Strict Mode
-```
-Tell AI: "Read CONSISTENCY_LOCK.md and follow it exactly. 
-Do not deviate from character specifications."
-```
+1. Attach the relevant master sheet, face closeup and outfit sheet from `references/`.
+2. Paste the locked block from `MANHWA_MASTER_PRODUCTION_GUIDE.md` word for word. Do not paraphrase.
+3. Use one outfit ID and one shot code per frame.
+4. Check the frame with the guide (Part 8). Repair or discard a failed frame.
+5. Log every frame in `verification_logs/frame_log.md`.
 
-### Step 3: Generate Frames
-```
-For each frame, specify:
-- Character (Luna/Kai/Both)
-- Hair style (for Kai, use lock codes)
-- Pose/Expression
-- Setting
-- Reference image to anchor
-```
+### With GitHub
 
-### Step 4: Verify
-```
-Check each frame against CONSISTENCY_LOCK.md checklist
-Regenerate any frame that fails verification
-```
+- **Law check:** `.github/workflows/law-check.yml` runs `tools/check_law.py` on every push and pull request.
+- **Import tools:** `.github/workflows/install-tools.yml` (manual run) imports pinned tool repos for a selected group and prints what was installed.
+- **GPU note:** GitHub-hosted runners have no GPU. Image generation with diffusion models needs a self-hosted GPU runner or a cloud GPU. The law check, tool import, license checks, lettering and page assembly can run on GitHub-hosted runners.
 
 ---
 
-## 🔒 CONSISTENCY GUARANTEE
-
-This system ensures:
-
-| Guarantee | Method |
-|-----------|--------|
-| Same face every frame | RGB-locked skin tones, feature specifications |
-| Same hair every frame | Hair type locks with style codes |
-| Same body proportions | Fixed height/build specifications |
-| No "drift" between frames | Frame-by-frame verification protocol |
-| No unwanted variation | Zero-tolerance enforcement clauses |
-
----
-
-## 📐 TECHNICAL SPECS
+## 5. TECHNICAL SPECS
 
 | Spec | Value |
 |------|-------|
-| Canvas | 800 x 1280px minimum (Webtoon) |
-| Resolution | 300 DPI for print |
-| Color | RGB (digital) / CMYK (print) |
-| Style | Manhwa - clean line art, cel shading |
+| Canvas | 800 x 1280 px per webtoon scroll segment (minimum); 1600 x 2560 px for final master |
+| Resolution | 300 DPI for print export |
+| Color | RGB for web; CMYK only for print conversion at the end |
+| Style | Manhwa — clean line art, cel shading, soft flat colors, consistent character design |
+| Reading format | Vertical scroll, full color |
+| Fonts | Only fonts listed in `tools/manifest.json` (SIL OFL 1.1) |
 
 ---
 
-## 🎨 CHARACTER QUICK REFERENCE
+## 6. CRITICAL RULES (SHORT FORM)
 
-### LUNA
-- **Skin:** Warm beige RGB(224, 172, 140)
-- **Hair:** 3B-3C spiral curls, dark brown
-- **Eyes:** Large almond, double eyelid, dark brown
-- **Height:** 165cm
-
-### KAI
-- **Skin:** Deep brown RGB(120, 75, 50)
-- **Hair:** 4A-4B tight coils, black (style varies by scene)
-- **Eyes:** Medium almond, single eyelid, dark brown
-- **Height:** 180cm
+1. **NEVER** alter skin tone, hair texture, eye shape or face shape of Manar or Usher.
+2. **NEVER** "beautify" or "idealize" a locked character.
+3. **ALWAYS** anchor generation to the reference sheets.
+4. **ALWAYS** obey `CONSISTENCY_LOCK.md` and `WORLD_BIBLE.md`.
+5. **NEVER** import or use a tool or model whose license is missing from `TOOLS_AND_LICENSES.md`.
+6. **NEVER** use research-only face models in a commercial release.
 
 ---
 
-## ⚠️ CRITICAL RULES
+## 7. SUPPORT
 
-1. **NEVER** alter skin tone
-2. **NEVER** change hair texture
-3. **NEVER** modify eye shape
-4. **NEVER** "beautify" or "idealize"
-5. **ALWAYS** verify against CONSISTENCY_LOCK.md
+If consistency fails:
 
----
-
-## 📞 SUPPORT
-
-For issues with character consistency:
-1. Check CONSISTENCY_LOCK.md
-2. Verify reference images are attached
-3. Regenerate with stricter prompting
-4. Use frame verification protocol
+1. Re-read `CONSISTENCY_LOCK.md`.
+2. Confirm reference sheets are attached and current.
+3. Follow `MANHWA_MASTER_PRODUCTION_GUIDE.md` Part 9 (repair workflow).
+4. Run `python3 tools/check_law.py` before committing.
 
 ---
 
-*Project initialized: December 19, 2026*
-*Version: 1.0*
-*Status: Production-Ready*
-
-**END OF README**
+*Project canon set: December 18, 2026*
+*Version: 2.0 (Manar and Usher canon; single law rulebook)*
+*Status: Production law*

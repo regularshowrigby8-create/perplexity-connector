@@ -1,0 +1,28 @@
+InsightFace — license statement copied from README.md (repo has no standalone LICENSE file)
+Source: https://github.com/deepinsight/insightface/blob/master/README.md
+
+## License
+
+The code of InsightFace is released under the MIT License. There is no limitation for both academic and commercial usage.
+
+The training data containing the annotation (and the models trained with these data) are available for non-commercial research purposes only.
+
+Both manual-downloading models from our github repo and auto-downloading models with our [python-library](python-package) follow the above license policy(which is for non-commercial research purposes only).
+
+`2025-11-24 Update:`
+
+1. For inswapper series face swap models (e.g., inswapper_128.onnx/[inswapper-512-live](https://github.com/deepinsight/inswapper-512-live)), please contact [contact@insightface.ai](mailto:contact@insightface.ai) for licensing and additional support.
+2. For open-sourced face recognition models (e.g., buffalo_l package), please contact [recognition-oss-pack@insightface.ai](mailto:recognition-oss-pack@insightface.ai) for licensing.
+3. For advanced face recognition SDK and models (e.g., InspireFace SDK), please contact [contact@insightface.ai](mailto:contact@insightface.ai) for licensing and additional support.
+
+## ChangeLogs
+
+**`2026-12-15`** `InsightFace Server 0.3.2` [Optional liveness](server/docs/user-guide.md#upgrade-to-032) adds the Python 2.2 threshold presets and keeps explicit numeric settings.
+
+**`2026-12-15`** `InsightFace 2.2` [Python liveness](python-package/docs/liveness.md#choosing-a-threshold) now defaults to `standard` (0.95). Use `relaxed` (0.80) for the previous threshold or `strict` (0.99).
+
+**`2026-10-03`** `InsightFace 2.1` **PersonAnalysis update:** Add person detection, face recognition and body ReID with separate `get()`, `match()` and optional `update()` calls. Support `cheetah_s` / `cheetah_l` on CPU or CUDA with automatic model downloads, plus a GUI workflow for local videos, webcams and RTSP with analysis-rate controls and advanced settings. See the [Python package](python-package/README.md) and [full change log](python-package/CHANGELOG.md).
+
+**`2026-09-09`** `InsightFace 2.0` **Liveness update:** Add the optional RGB liveness addon, `normal`/`observe` modes, per-face scores and input-rejection reasons, plus Server Web model installation and activation. See [Python usage](python-package/README.md#optional-liveness-addon) and [Server usage](server/docs/user-guide.md#optional-liveness-addon).
+
+**`2026-09-09`** `InsightFace 2.0` **PrivateFrame update:** Add local video detection and tracking, Gaussian blur/mosaic, selective redaction 

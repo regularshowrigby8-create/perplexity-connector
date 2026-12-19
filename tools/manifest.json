@@ -1,0 +1,46 @@
+{
+  "manifest_version": 2,
+  "canon": "Manar and Usher",
+  "license_dir": "licenses",
+  "repo_dir": "tools/repos",
+  "repos": [
+    {"id": "comfyui", "name": "ComfyUI", "repo": "https://github.com/comfyanonymous/ComfyUI.git", "commit": "677c36e228969ff3bb537731f0bda10aad67c355", "license": "GPL-3.0", "license_file": "licenses/comfyui.txt", "group": "core", "role": "Generation engine", "gpu": true},
+    {"id": "diffusers", "name": "Hugging Face Diffusers", "repo": "https://github.com/huggingface/diffusers.git", "commit": "3a37ebf233d96432fbc3b56217059329255f3b06", "license": "Apache-2.0", "license_file": "licenses/diffusers.txt", "group": "core", "role": "Model loading and batch inference", "gpu": true},
+    {"id": "controlnet", "name": "ControlNet", "repo": "https://github.com/lllyasviel/ControlNet.git", "commit": "ed85cd1e25a5ed592f7d8178495b4483de0331bf", "license": "Apache-2.0", "license_file": "licenses/controlnet.txt", "group": "consistency", "role": "Pose, depth and lineart conditioning", "gpu": true},
+    {"id": "ip-adapter", "name": "IP-Adapter", "repo": "https://github.com/tencent-ailab/IP-Adapter.git", "commit": "62e4af9d0c1ac7d5f8dd386a0ccf2211346af1a2", "license": "Apache-2.0", "license_file": "licenses/ip-adapter.txt", "group": "consistency", "role": "Plain image-prompt identity adapter", "gpu": true},
+    {"id": "kohya-ss", "name": "kohya_ss", "repo": "https://github.com/bmaltais/kohya_ss.git", "commit": "1199fd4f33166ed62e7525cedcff71725548269f", "license": "Apache-2.0", "license_file": "licenses/kohya-ss.txt", "group": "consistency", "role": "Character LoRA training", "gpu": true},
+    {"id": "insightface", "name": "InsightFace", "repo": "https://github.com/deepinsight/insightface.git", "commit": "c183a873e3c9e049d384ecb4c819da0da9b3084b", "license": "MIT code; pretrained models non-commercial research only", "license_file": "licenses/insightface.txt", "group": "consistency", "role": "Face analysis (research only; not for commercial release)", "gpu": true, "research_only": true},
+    {"id": "comfyui-controlnet-aux", "name": "ComfyUI ControlNet Aux", "repo": "https://github.com/Fannovel16/comfyui_controlnet_aux.git", "commit": "31f5a0558a8453ba1305d5fc10b4f75ed8f82b7c", "license": "Apache-2.0", "license_file": "licenses/comfyui-controlnet-aux.txt", "group": "consistency", "role": "ControlNet preprocessors", "gpu": true},
+    {"id": "comfyui-ipadapter-plus", "name": "ComfyUI IPAdapter Plus", "repo": "https://github.com/cubiq/ComfyUI_IPAdapter_plus.git", "commit": "a0f451a5113cf9becb0847b92884cb10cbdec0ef", "license": "GPL-3.0", "license_file": "licenses/comfyui-ipadapter-plus.txt", "group": "consistency", "role": "ComfyUI IP-Adapter nodes", "gpu": true},
+    {"id": "comfyui-impact-pack", "name": "ComfyUI Impact Pack", "repo": "https://github.com/ltdrdata/ComfyUI-Impact-Pack.git", "commit": "cefd6ec120317b39b02d7ee441dca09b431014a7", "license": "GPL-3.0", "license_file": "licenses/comfyui-impact-pack.txt", "group": "refinement", "role": "Face/hand detailer and inpaint helpers", "gpu": true},
+    {"id": "real-esrgan", "name": "Real-ESRGAN", "repo": "https://github.com/xinntao/Real-ESRGAN.git", "commit": "a4abfb2979a7bbff3f69f58f58ae324608821e27", "license": "BSD-3-Clause", "license_file": "licenses/real-esrgan.txt", "group": "refinement", "role": "Upscaling final frames", "gpu": true},
+    {"id": "rembg", "name": "rembg", "repo": "https://github.com/danielgatis/rembg.git", "commit": "cf67529c55045e4ba46667b3d679df81fd900366", "license": "MIT", "license_file": "licenses/rembg.txt", "group": "refinement", "role": "Background removal and cutouts", "gpu": false},
+    {"id": "lama", "name": "LaMa", "repo": "https://github.com/advimman/lama.git", "commit": "786f5936b27fb3dacd2b1ad799e4de968ea697e7", "license": "Apache-2.0", "license_file": "licenses/lama.txt", "group": "refinement", "role": "Inpainting for repair", "gpu": true},
+    {"id": "iopaint", "name": "IOPaint", "repo": "https://github.com/Sanster/IOPaint.git", "commit": "61a759fb3f332bacdce8b2813f4837495c9b86e0", "license": "Apache-2.0", "license_file": "licenses/iopaint.txt", "group": "refinement", "role": "Inpainting and erasing CLI/UI", "gpu": true},
+    {"id": "krita-ai-diffusion", "name": "Krita AI Diffusion", "repo": "https://github.com/Acly/krita-ai-diffusion.git", "commit": "76feb9a9dfd565d7c3412526a6c305611c5a129c", "license": "GPL-3.0", "license_file": "licenses/krita-ai-diffusion.txt", "group": "refinement", "role": "In-editor inpaint and refine", "gpu": true},
+    {"id": "blender", "name": "Blender", "repo": "https://github.com/blender/blender.git", "commit": "5192fc68e7a5496bbb1892722459146870dbc61c", "license": "GPL-3.0-or-later", "license_file": "licenses/blender.txt", "group": "core", "role": "3D blockout and depth/lineart passes", "gpu": false},
+    {"id": "krita", "name": "Krita", "repo": "https://github.com/KDE/krita.git", "commit": "29399be1348c65a872f114259c09e65556eb24ce", "license": "GPL-3.0-or-later", "license_file": "licenses/krita.txt", "group": "authoring", "role": "Painting, lettering and frame repair", "gpu": false},
+    {"id": "gimp", "name": "GIMP", "repo": "https://github.com/GNOME/gimp.git", "commit": "a42d9a8e8d19622227b2f585b2ca24d4abbc0c79", "license": "GPL-3.0-or-later", "license_file": "licenses/gimp.txt", "group": "authoring", "role": "Image editing and color correction", "gpu": false},
+    {"id": "inkscape", "name": "Inkscape", "repo": "https://gitlab.com/inkscape/inkscape.git", "commit": "5ee9fcf0cec5cceaaa3afb7cca162c3f10a2e964", "license": "GPL-3.0-or-later", "license_file": "licenses/inkscape.txt", "group": "authoring", "role": "Panel layout, vector text and SFX", "gpu": false},
+    {"id": "pillow", "name": "Pillow", "repo": "https://github.com/python-pillow/Pillow.git", "commit": "3738c409061fca546f3f774902254f58922a02a2", "license": "MIT-CMU", "license_file": "licenses/pillow.txt", "group": "lettering", "role": "Lettering, bubbles and page assembly", "gpu": false},
+    {"id": "imagemagick", "name": "ImageMagick", "repo": "https://github.com/ImageMagick/ImageMagick.git", "commit": "179795933fdff98ca2246bf44b652e51c384ae00", "license": "ImageMagick License", "license_file": "licenses/imagemagick.txt", "group": "lettering", "role": "Batch conversion, crops and color checks", "gpu": false}
+  ],
+  "fonts": [
+    {"id": "comic-neue", "name": "Comic Neue", "files": ["assets/fonts/ComicNeue-Regular.ttf", "assets/fonts/ComicNeue-Bold.ttf"], "license": "SIL OFL 1.1", "license_file": "licenses/comic-neue.txt", "role": "Dialogue lettering"},
+    {"id": "patrick-hand", "name": "Patrick Hand", "files": ["assets/fonts/PatrickHand-Regular.ttf"], "license": "SIL OFL 1.1", "license_file": "licenses/patrick-hand.txt", "role": "Informal dialogue and notes"},
+    {"id": "bangers", "name": "Bangers", "files": ["assets/fonts/Bangers-Regular.ttf"], "license": "SIL OFL 1.1", "license_file": "licenses/bangers.txt", "role": "SFX and titles"},
+    {"id": "anton", "name": "Anton", "files": ["assets/fonts/Anton-Regular.ttf"], "license": "SIL OFL 1.1", "license_file": "licenses/anton.txt", "role": "Headlines and chapter cards"}
+  ],
+  "models": [
+    {"id": "sdxl-base", "name": "Stable Diffusion XL base 1.0", "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0", "license": "CreativeML Open RAIL++-M", "license_file": "licenses/sdxl-base.txt", "role": "Base model for checkpoints, LoRA and ControlNet"},
+    {"id": "illustrious-xl", "name": "Illustrious XL v1.0 / v1.1", "source": "https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0", "license": "CreativeML Open RAIL++-M (v1.0/v1.1 per model card; verify version)", "license_file": "licenses/sdxl-base.txt", "role": "Anime/manhwa-style checkpoint family"},
+    {"id": "animagine-xl-4", "name": "Animagine XL 4.0", "source": "https://huggingface.co/cagliostrolab/animagine-xl-4.0", "license": "CreativeML Open RAIL++-M", "license_file": "licenses/sdxl-base.txt", "role": "Alternative anime-style checkpoint"}
+  ],
+  "not_approved": [
+    {"name": "NoobAI-XL", "reason": "FAIPL plus commercial-use ban"},
+    {"name": "Pony Diffusion V6 XL", "reason": "Modified FAIPL with paid-inference restrictions"},
+    {"name": "IP-Adapter FaceID", "reason": "Weights research-only; depends on InsightFace models"},
+    {"name": "InstantID", "reason": "Checkpoints and face models research-only"},
+    {"name": "Any checkpoint without a stated license", "reason": "No license clearance"}
+  ]
+}
