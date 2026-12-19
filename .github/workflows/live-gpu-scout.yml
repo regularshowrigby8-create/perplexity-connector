@@ -1,0 +1,65 @@
+name: Live GPU endpoint scout
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      probe_workers:
+        description: Maximum concurrent documented endpoint checks (1-3)
+        required: false
+        default: "3"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-gpu-scout-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Probe published GPU endpoints
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Discover documented endpoints
+        continue-on-error: true
+        run: python tools/selfhosted_gpu_scout.py --discover-endpoints
+      - name: Probe endpoints from GitHub runner
+        id: probe
+        continue-on-error: true
+        env:
+          PROBE_WORKERS: ${{ inputs.probe_workers || '3' }}
+        run: >-
+          python tools/live_gpu_scouter.py
+          --workers "$PROBE_WORKERS"
+          --timeout 15
+          --retries 1
+          --max-retry-wait 60
+      - name: Upload discovery and live probe reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-gpu-scout-${{ github.run_id }}
+          path: |
+            verification_logs/selfhosted_gpu_scout.json
+            verification_logs/selfhosted_gpu_scout.md
+            verification_logs/live_gpu_probe.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Fail if no endpoint responded
+        if: steps.probe.outcome == 'failure'
+        run: exit 1
