@@ -1,3 +1,10 @@
 __pycache__/
 *.py[cod]
 verification_logs/
+tools/repos/
+tools/chapter1_toolbench/integrations/
+tools/chapter1_toolbench/software_bakeoff/
+**/node_modules/
+
+# User-provided unpublished story manuscripts (keep out of Git)
+private_sources/
