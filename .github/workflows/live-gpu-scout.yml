@@ -50,32 +50,51 @@ jobs:
           --timeout 15
           --retries 1
           --max-retry-wait 60
-      - name: Publish machine-readable probe summary to check annotations
+      - name: Publish probe results in job summary and check annotations
         if: always()
         run: |
           python - <<'PY'
-          import json, pathlib, re
+          import json, os, pathlib, re
+          def safe(value, pattern=r"[^A-Za-z0-9 ._:/?=&%-]"):
+              return re.sub(pattern, "?", str(value)).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           path = pathlib.Path("verification_logs/live_gpu_probe.json")
+          scout_path = pathlib.Path("verification_logs/selfhosted_gpu_scout.json")
           if not path.exists():
-              print("::warning title=GPU scout::Live probe report was not produced")
+              print("::warning title=GPU-scout::Live probe report was not produced")
               raise SystemExit(0)
           report = json.loads(path.read_text())
+          scout = json.loads(scout_path.read_text()) if scout_path.exists() else {}
           summary = report.get("summary", {})
-          print("::notice title=GPU scout summary::" + json.dumps(summary, sort_keys=True))
-          for row in report.get("probes", []):
-              host = re.sub(r"[^A-Za-z0-9.-]", "?", str(row.get("host", "unknown")))
-              status = re.sub(r"[^A-Za-z0-9_.-]", "_", str(row.get("status", "unknown")))
-              gpu = "gpu_telemetry=yes" if row.get("gpu_evidence") else "gpu_telemetry=no"
-              print(f"::notice title=GPU-endpoint-{host}::{status}; {gpu}")
-          scout_path = pathlib.Path("verification_logs/selfhosted_gpu_scout.json")
-          if scout_path.exists():
-              scout = json.loads(scout_path.read_text())
-              pool = scout.get("opt_in_pool")
-              if pool and pool.get("ok"):
-                  message = f"AI Horde aggregate snapshot: {pool.get('online_image_workers_observed', 0)} online image workers; {pool.get('active_image_models_observed', 0)} active models; not reserved capacity."
-                  print("::notice title=AI-Horde-aggregate::" + message)
-              elif pool:
-                  print("::warning title=AI-Horde-aggregate::Aggregate worker probe failed; see report artifact.")
+          probes = report.get("probes", [])
+          print("::notice title=GPU-scout-summary::" + json.dumps(summary, sort_keys=True))
+          lines = ["## Live GPU endpoint scout", "", f"- Repository leads: {len(scout.get('repositories', []))}", f"- Documented endpoint candidates: {len(probes)}", f"- HTTP reachable: {summary.get('http_reachable', 0)}", f"- GPU telemetry observed: {summary.get('gpu_telemetry_observed', 0)}", "", "| Host | Service | Probe status | HTTP | GPU telemetry | Published in |", "|---|---|---|---:|---|---|"]
+          for row in probes:
+              host = safe(row.get("host", "unknown"))
+              state = safe(row.get("status", "unknown"))
+              service = safe(row.get("service_hint", "unknown"))
+              source = safe(row.get("source", ""))
+              url = safe(row.get("url", ""))
+              http = row.get("http_status", "—")
+              gpu = "yes" if row.get("gpu_evidence") else "no"
+              print(f"::notice title=GPU-endpoint-{host}::{state}; http={http}; gpu_telemetry={gpu}; url={url}")
+              lines.append(f"| `{host}` | {service} | `{state}` | {http} | {gpu} | {source} |")
+          pool = scout.get("opt_in_pool") or {}
+          if pool.get("ok"):
+              workers = pool.get("online_image_workers_observed", 0)
+              active = pool.get("active_image_models_observed", 0)
+              print(f"::notice title=AI-Horde-aggregate::{workers} online image workers; {active} active image models; transient and not reserved")
+              lines += ["", "### AI Horde aggregate pool (transient snapshot)", "", f"- Online image workers: {workers}", f"- Active image models: {active}", "- Not reserved capacity; no generation job submitted.", "", "| Model | Reported workers |", "|---|---:|"]
+              for model in pool.get("models", [])[:15]:
+                  name = safe(model.get("name", "unknown"), r"[^A-Za-z0-9 ._+()/-]")
+                  count = model.get("worker_count", 0)
+                  lines.append(f"| {name} | {count} |")
+                  print(f"::notice title=Horde-model-{name}::reported_workers={count}")
+          elif pool:
+              print("::warning title=AI-Horde-aggregate::Aggregate worker probe failed; see report artifact")
+              lines += ["", "AI Horde aggregate worker probe failed."]
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              pathlib.Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
       - name: Upload discovery and live probe reports
         if: always()
