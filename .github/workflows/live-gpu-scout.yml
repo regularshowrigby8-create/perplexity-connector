@@ -38,7 +38,7 @@ jobs:
           python-version: "3.12"
       - name: Discover documented endpoints
         continue-on-error: true
-        run: python tools/selfhosted_gpu_scout.py --discover-endpoints
+        run: python tools/selfhosted_gpu_scout.py --discover-endpoints --probe-opt-in-pool
       - name: Probe endpoints from GitHub runner
         id: probe
         continue-on-error: true
@@ -67,6 +67,15 @@ jobs:
               status = re.sub(r"[^A-Za-z0-9_.-]", "_", str(row.get("status", "unknown")))
               gpu = "gpu_telemetry=yes" if row.get("gpu_evidence") else "gpu_telemetry=no"
               print(f"::notice title=GPU-endpoint-{host}::{status}; {gpu}")
+          scout_path = pathlib.Path("verification_logs/selfhosted_gpu_scout.json")
+          if scout_path.exists():
+              scout = json.loads(scout_path.read_text())
+              pool = scout.get("opt_in_pool")
+              if pool and pool.get("ok"):
+                  message = f"AI Horde aggregate snapshot: {pool.get('online_image_workers_observed', 0)} online image workers; {pool.get('active_image_models_observed', 0)} active models; not reserved capacity."
+                  print("::notice title=AI-Horde-aggregate::" + message)
+              elif pool:
+                  print("::warning title=AI-Horde-aggregate::Aggregate worker probe failed; see report artifact.")
           PY
       - name: Upload discovery and live probe reports
         if: always()

@@ -40,6 +40,12 @@ SEARCH_TERMS = [
     '"RunPod" ComfyUI endpoint in:readme',
     '"Vast.ai" ComfyUI endpoint in:readme',
     '"Paperspace" ComfyUI endpoint in:readme',
+    '"ZeroGPU" diffusion image in:readme',
+    '"ZeroGPU" text-to-image in:readme',
+    '"free GPU inference" image API in:readme',
+    '"shared GPU" image inference in:readme',
+    '"Hugging Face Space" image generation API in:readme',
+    '"Gradio Space" stable diffusion API in:readme',
 ]
 SEARCH_WORKERS = 4  # conservative for unauthenticated GitHub API limits
 SEARCH_RESULTS_PER_TERM = 100
