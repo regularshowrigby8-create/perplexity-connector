@@ -35,3 +35,4 @@
 
 - Local (CPU, not enough RAM for SDXL): `bash tools/start-comfyui.sh 3000` then `python3 tools/generate_sheet.py --all`.
 - Cloud GPU (free): open `tools/notebooks/kaggle_illustrious.ipynb` on Kaggle with GPU T4 x2 and run all cells. See `TOOLS_AND_LICENSES.md` Section 4.1 for the provider list.
+- Cloud GPU from this VM (when `KAGGLE_USERNAME` and `KAGGLE_KEY` are saved as project secrets): `python3 tools/kaggle_run.py` pushes the notebook, runs it on GPU T4 x2 (`machine_shape: NvidiaTeslaT4`), downloads `manhwa_references.zip` and extracts the images into `references/`. Use `--dry-run` to check the metadata only.
