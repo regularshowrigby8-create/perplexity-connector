@@ -25,7 +25,9 @@ LAW_FILES = [
     "QUICK_START_AI_COMMANDS.md",
     "TOOLS_AND_LICENSES.md",
 ]
-BANNED = ["Luna", "Kai"]
+BANNED = ["Luna"]
+# "Kai" was a retired lead name. WORLD_BIBLE v3.0 uses it only for a son in the Italy arc.
+# He must not appear in the character-lock file, and the old lead codes stay banned.
 BANNED_CODES = ["LUNA-", "KAI-", "KAI_", "L-01", "L-02", "L-03", "K-01", "K-02", "K-03"]
 REQUIRED_CANON_TERMS = ["Manar", "Usher"]
 
@@ -51,6 +53,8 @@ def main() -> int:
         for word in BANNED:
             if re.search(rf"\b{re.escape(word)}\b", text):
                 fail(errors, f"{name}: contains retired placeholder name '{word}'")
+        if name == "CONSISTENCY_LOCK.md" and re.search(r"\bKai\b", text):
+            fail(errors, "CONSISTENCY_LOCK.md: Kai is not a lead. The name is only the son in WORLD_BIBLE v3.0")
         for code in BANNED_CODES:
             if code in text:
                 fail(errors, f"{name}: contains retired code '{code}'")

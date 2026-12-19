@@ -2,10 +2,10 @@
 
 ## AI-Assisted Manhwa Production — Character and Story Law
 
-**STATUS: LAW (v2.0)** — The Markdown files in this repo are the single source of truth for this manhwa. All tools, prompts, frames and scripts must obey them.
+**STATUS: LAW (story v3.0, character lock v2.1)** — The Markdown files in this repo are the single source of truth for this manhwa. All tools, prompts, frames and scripts must obey them.
 
 **Canon characters:** Manar (female lead, Lebanon) and Usher (male lead, South Africa).
-**Canon story:** contemporary drama about family, abuse, separation and growth.
+**Canon story:** WORLD_BIBLE.md v3.0, the nineteen-chapter arc. Appearance tables did not change.
 
 ---
 
@@ -35,12 +35,14 @@ If two law files ever disagree, the higher rank wins, and the conflict must be f
 
 ## 2. STORY CANON (SUMMARY)
 
-Full canon is in `WORLD_BIBLE.md`.
+Full canon is in `WORLD_BIBLE.md` v3.0. The v2.0 family summary below is retired.
 
-- **Manar** — a young woman in Lebanon. She studies law at the University of Lebanon. She lives with her abusive father and her little brother, who is 17. She visits her mother, who moved out of the house because of the abuse. Her mother now lives with her brother (Manar's uncle), his wife and their two children.
-- **Usher** — a young man from South Africa. He studies computer science online, so he is often at home in a rented place. He lives with his verbally abusive mother and his little sister, who is 21. His father is in Namibia and they have no contact.
+- **Manar** — Lebanese, law student at the University of Lebanon, 23 when Usher lands. Three years of messages, then Beirut. Her father is Hussein Haidar. Her mother is still in the house. There is no little brother.
+- **Usher** — South African, self-taught, 20 when he flies. He sleeps on the floor; his sister Hannah, 21, has the bed. His father is in that house, not in Namibia. The Beirut job is a front. He later holds the chair, then leaves it.
 
-Both characters are fictional. The abuse in the story is a narrative fact. It is shown with restraint, never as graphic content.
+Faces, skin, eyes, hair texture and height are still `CONSISTENCY_LOCK.md` and did not move in this merge.
+
+Both characters are fictional. Harm in the story is canon. Frames follow WORLD_BIBLE Part 3.6: no sexual image, no torture, no child in harm.
 
 ---
 
@@ -120,5 +122,5 @@ If consistency fails:
 ---
 
 *Project canon set: December 18, 2026*
-*Version: 2.0 (Manar and Usher canon; single law rulebook)*
+*Version: 3.0 story merge (19 December 2026). Character measurements remain lock v2.1 / tables from v2.0.*
 *Status: Production law*
