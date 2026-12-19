@@ -1,0 +1,17 @@
+# Imported third-party tool source (pinned in tools/manifest.json)
+tools/repos/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local generated output (keep verification logs and references tracked)
+tools/.cache/
+
+# local import log
+tools/.import.log

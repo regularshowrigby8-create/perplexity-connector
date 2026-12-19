@@ -1,0 +1,74 @@
+name: Import approved manhwa tools
+
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: "Tool group to import"
+        required: true
+        default: "core"
+        type: choice
+        options:
+          - core
+          - consistency
+          - refinement
+          - authoring
+          - lettering
+          - all
+      include_research:
+        description: "Include research-only tools (never for commercial release)"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  import-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Law check
+        run: python3 tools/check_law.py
+
+      - name: Import pinned tool repositories
+        env:
+          GROUP: ${{ inputs.group }}
+          INCLUDE_RESEARCH: ${{ inputs.include_research }}
+        run: |
+          if [ "$INCLUDE_RESEARCH" = "true" ]; then
+            bash tools/import-tools.sh --group "$GROUP" --include-research
+          else
+            bash tools/import-tools.sh --group "$GROUP"
+          fi
+
+      - name: Verify full pinned stack (group: all)
+        if: ${{ inputs.group == 'all' }}
+        run: python3 tools/verify_imports.py
+
+      - name: Summarize imported tools and licenses
+        run: |
+          echo "## Imported tools (${{ inputs.group }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Tool | Pinned commit | License file |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|------|---------------|--------------|" >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          m = json.loads(pathlib.Path("tools/manifest.json").read_text(encoding="utf-8"))
+          for r in m["repos"]:
+              if pathlib.Path("tools/repos", r["id"]).exists():
+                  print(f"| {r['name']} | `{r['commit'][:10]}` | `{r['license_file']}` |")
+          PY
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Note: image generation needs a GPU runner. GitHub-hosted runners are CPU-only." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload licenses folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: manhwa-licenses
+          path: licenses/
