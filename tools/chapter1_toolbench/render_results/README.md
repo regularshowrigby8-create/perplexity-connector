@@ -1,6 +1,10 @@
 # Chapter 1 render outputs
 
-These image files are the render outputs requested for Chapter 1. Nine previews are based on the Chapter 1 storyboard/source sections; one is a Rive runtime sample and is explicitly **not** Chapter 1 artwork. The set does not claim 15 finished native application renders: see the method names and provenance below.
+These image files are the render outputs requested for Chapter 1. The set includes a comic-page study plus method-specific storyboard, prop, and finishing previews. One Rive runtime sample is explicitly **not** Chapter 1 artwork. The set does not claim 15 finished native application renders: see the method names and provenance below.
+
+## Comic-style page
+
+- [Four-panel Chapter 1 comic page](16-chapter1-comic-page.png) — vector-composed monochrome page from the manuscript's actual morning, email, sit-up, and hallway beats. Dialogue is quoted from Chapter 1; figure details remain generic because a character reference sheet was not present. This is a CPU/SVG asset-driven study, not AI-generated or a claim of publication-ready professional art.
 
 ## Chapter 1-based visuals
 
