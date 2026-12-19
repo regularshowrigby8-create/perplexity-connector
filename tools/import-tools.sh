@@ -1,33 +1,43 @@
 #!/usr/bin/env bash
 # Import pinned tool repositories for the Manhwa project.
-# Usage: bash tools/import-tools.sh [--group core|consistency|refinement|authoring|lettering|all] [--include-research]
+# Usage: bash tools/import-tools.sh [--group core|consistency|refinement|authoring|lettering|all] [--include-research] [--ids id1,id2]
+# --ids imports only the listed manifest repo ids (for example: --ids comfyui,comfyui-ipadapter-plus).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$ROOT/tools/manifest.json"
 GROUP="core"
 INCLUDE_RESEARCH=0
+IDS=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --group) GROUP="${2:-core}"; shift 2 ;;
     --include-research) INCLUDE_RESEARCH=1; shift ;;
-    -h|--help) sed -n '2,4p' "$0"; exit 0 ;;
+    --ids) IDS="${2:-}"; shift 2 ;;
+    -h|--help) sed -n '2,5p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
-python3 - "$MANIFEST" "$GROUP" "$INCLUDE_RESEARCH" "$ROOT" <<'PY' > /tmp/manhwa_repos.tsv
+python3 - "$MANIFEST" "$GROUP" "$INCLUDE_RESEARCH" "$ROOT" "$IDS" <<'PY' > /tmp/manhwa_repos.tsv
 import json, sys
-manifest, group, include_research, root = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+manifest, group, include_research, root, ids = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5]
 data = json.load(open(manifest, encoding="utf-8"))
 groups = {"core", "consistency", "refinement", "authoring", "lettering", "all"}
 if group not in groups:
     sys.exit(f"Unknown group: {group}. Use one of: {', '.join(sorted(groups))}")
+wanted = {i.strip() for i in ids.split(",") if i.strip()}
+known = {r["id"] for r in data["repos"]}
+if wanted - known:
+    sys.exit(f"Unknown repo ids: {', '.join(sorted(wanted - known))}")
 for r in data["repos"]:
     if r.get("research_only") and not include_research:
         continue
-    if group != "all" and r["group"] != group:
+    if wanted:
+        if r["id"] not in wanted:
+            continue
+    elif group != "all" and r["group"] != group:
         continue
     print("\t".join([r["id"], r["repo"], r["commit"], r["license_file"], r["group"]]))
 PY

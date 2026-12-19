@@ -1,0 +1,26 @@
+{
+  "source": "MANHWA_MASTER_PRODUCTION_GUIDE.md",
+  "note": "Copied word for word from the law file. tools/verify_prompts.py fails if any value drifts from the guide.",
+  "blocks": {
+    "MANAR_BLOCK": "Manar, young woman, warm golden-beige skin, oval face with tapered chin, large upturned almond eyes with double eyelids, long curled lashes, dark espresso brown eyes, natural arched eyebrows, slim straight nose with small rounded tip, full lips with defined cupid's bow in rose-nude, thick dark espresso brown defined spiral curls to the shoulders, slim build, narrow shoulders",
+    "USHER_BLOCK": "Usher, young man, deep brown skin with warm undertone, oval face with strong squared jaw, medium almond eyes with hooded lids, intense gaze, dark brown eyes, thick straight black eyebrows, medium-width straight nose with firm rounded tip, medium full lips, athletic lean-muscular build, broad shoulders, thick neck",
+    "STYLE_BLOCK": "manhwa style, clean line art, cel shading, soft flat colors, consistent character design, same face as reference image",
+    "NEGATIVE_BLOCK": "different face, inconsistent character, altered skin tone, changed eye shape, straight hair on Manar, loose waves on Usher, lighter skin, redesigned character, extra people, deformed hands, extra fingers, blurry, realistic photo style, oversized sparkle eyes",
+    "GLASSES_M": "thin round gold-rimmed glasses, clear lenses, sit on the nose bridge, never tinted"
+  },
+  "usher_hair": {
+    "USHER-HAIR-01": "thick black tight coily afro, natural and freeform",
+    "USHER-HAIR-02": "neat black box braids",
+    "USHER-HAIR-03": "black knit beanie covering all hair, a few tight coils visible at the forehead",
+    "USHER-HAIR-04": "short black starter locs",
+    "USHER-HAIR-05": "tapered sides with hair braided back"
+  },
+  "outfits": {
+    "M-01": "cream oversized chunky knit cardigan open over a fitted rust-orange tee, high-waisted light-wash straight jeans, clean white sneakers, small gold hoop earrings, canvas tote bag on one shoulder",
+    "M-02": "olive-green tailored blazer over a crisp white button-up shirt, charcoal pleated midi skirt, dark brown leather loafers, small gold stud earrings, slim leather satchel, optional GLASSES_M",
+    "M-03": "long camel wool coat over a mustard-yellow turtleneck, black fitted trousers, dark brown ankle boots, thick dark brown knit scarf, curls loose over the scarf",
+    "U-01": "heavy off-white cotton tee under an open olive-green overshirt, dark indigo straight-leg jeans, white and grey sneakers, thin silver chain necklace, sleeves pushed to the forearms",
+    "U-02": "fitted navy blazer over a crisp white collared shirt with the top button open, slim charcoal trousers, brown leather belt, dark brown leather shoes, simple black wristwatch",
+    "U-03": "charcoal knit beanie, dark forest-green puffer jacket zipped to the chest over a grey hoodie, black cargo pants, black boots, collar pulled up"
+  }
+}
