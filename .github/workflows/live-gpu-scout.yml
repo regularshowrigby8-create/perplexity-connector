@@ -16,6 +16,11 @@ on:
           - "1"
           - "2"
           - "3"
+      submit_horde_job:
+        description: Submit one generic 512x512 AI Horde compute smoke test
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -39,6 +44,11 @@ jobs:
       - name: Discover documented endpoints
         continue-on-error: true
         run: python tools/selfhosted_gpu_scout.py --discover-endpoints --probe-opt-in-pool
+      - name: Submit one generic AI Horde compute smoke test
+        id: horde_job
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[gpu-smoke]')) || (github.event_name == 'workflow_dispatch' && inputs.submit_horde_job)
+        continue-on-error: true
+        run: python tools/compute16/16_horde_job.py
       - name: Probe endpoints from GitHub runner
         id: probe
         continue-on-error: true
@@ -78,12 +88,22 @@ jobs:
               gpu = "yes" if row.get("gpu_evidence") else "no"
               print(f"::notice title=GPU-endpoint-{host}::{state}; http={http}; gpu_telemetry={gpu}; url={url}")
               lines.append(f"| `{host}` | {service} | `{state}` | {http} | {gpu} | {source} |")
+          job_path = pathlib.Path("verification_logs/compute16/horde_job.json")
+          if job_path.exists():
+              job = json.loads(job_path.read_text())
+              state = safe(job.get("state", "unknown"), r"[^A-Za-z0-9_.-]")
+              model = safe(job.get("selected_model", "none"), r"[^A-Za-z0-9 ._+()/-]")
+              worker = safe((job.get("generations") or [{}])[0].get("worker_name", "not-assigned"), r"[^A-Za-z0-9 ._+()/-]")
+              message = f"state={state}; model={model}; worker={worker}; VRAM_verified=no"
+              print("::notice title=AI-Horde-one-job::" + message)
+              lines += ["", "### One-job compute test", "", f"- State: `{state}`", f"- Model: `{model}`", f"- Worker reported: `{worker}`", "- Worker VRAM: not reported by API; 16 GiB is not verified."]
           pool = scout.get("opt_in_pool") or {}
           if pool.get("ok"):
               workers = pool.get("online_image_workers_observed", 0)
               active = pool.get("active_image_models_observed", 0)
               print(f"::notice title=AI-Horde-aggregate::{workers} online image workers; {active} active image models; transient and not reserved")
-              lines += ["", "### AI Horde aggregate pool (transient snapshot)", "", f"- Online image workers: {workers}", f"- Active image models: {active}", "- Not reserved capacity; no generation job submitted.", "", "| Model | Reported workers |", "|---|---:|"]
+              pool_note = "Not reserved capacity; one smoke-test job was submitted." if job_path.exists() and json.loads(job_path.read_text()).get("job_submitted") else "Not reserved capacity; no generation job submitted."
+              lines += ["", "### AI Horde aggregate pool (transient snapshot)", "", f"- Online image workers: {workers}", f"- Active image models: {active}", f"- {pool_note}", "", "| Model | Reported workers |", "|---|---:|"]
               for model in pool.get("models", [])[:15]:
                   name = safe(model.get("name", "unknown"), r"[^A-Za-z0-9 ._+()/-]")
                   count = model.get("worker_count", 0)
@@ -105,6 +125,7 @@ jobs:
             verification_logs/selfhosted_gpu_scout.json
             verification_logs/selfhosted_gpu_scout.md
             verification_logs/live_gpu_probe.json
+            verification_logs/compute16/horde_job.json
           if-no-files-found: warn
           retention-days: 14
       - name: Fail if no endpoint responded
